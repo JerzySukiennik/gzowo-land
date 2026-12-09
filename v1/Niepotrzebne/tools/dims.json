@@ -1,0 +1,817 @@
+{
+ "ArmChair_01": [
+  0.848,
+  1.065,
+  0.766
+ ],
+ "Camera_01": [
+  0.214,
+  0.078,
+  0.263
+ ],
+ "Chandelier_01": [
+  0.746,
+  0.798,
+  0.816
+ ],
+ "ClassicConsole_01": [
+  1.543,
+  0.949,
+  0.589
+ ],
+ "ClassicNightstand_01": [
+  0.568,
+  0.7,
+  0.424
+ ],
+ "CoffeeTable_01": [
+  1.54,
+  0.523,
+  0.973
+ ],
+ "GothicBed_01": [
+  1.494,
+  1.534,
+  2.04
+ ],
+ "GothicCabinet_01": [
+  1.719,
+  2.361,
+  1.117
+ ],
+ "GothicCommode_01": [
+  1.201,
+  1.212,
+  0.581
+ ],
+ "GreenChair_01": [
+  0.673,
+  1.059,
+  0.664
+ ],
+ "Lantern_01": [
+  0.122,
+  0.294,
+  0.097
+ ],
+ "Ottoman_01": [
+  0.885,
+  0.624,
+  0.621
+ ],
+ "Rockingchair_01": [
+  0.708,
+  0.995,
+  0.834
+ ],
+ "SchoolChair_01": [
+  0.566,
+  1.006,
+  0.675
+ ],
+ "SchoolDesk_01": [
+  0.712,
+  0.883,
+  0.546
+ ],
+ "Shelf_01": [
+  1.003,
+  2.08,
+  0.257
+ ],
+ "Sofa_01": [
+  1.571,
+  0.797,
+  0.658
+ ],
+ "Television_01": [
+  0.6,
+  0.457,
+  0.471
+ ],
+ "Ukulele_01": [
+  0.178,
+  0.527,
+  0.051
+ ],
+ "WoodenChair_01": [
+  0.688,
+  2.274,
+  0.658
+ ],
+ "WoodenTable_01": [
+  1.8,
+  0.549,
+  0.657
+ ],
+ "WoodenTable_02": [
+  0.301,
+  0.418,
+  0.301
+ ],
+ "WoodenTable_03": [
+  1.327,
+  0.83,
+  0.575
+ ],
+ "alarm_clock_01": [
+  0.132,
+  0.174,
+  0.067
+ ],
+ "anthurium_botany_01": [
+  2.796,
+  0.5,
+  1.798
+ ],
+ "antique_ceramic_vase_01": [
+  0.255,
+  0.44,
+  0.255
+ ],
+ "bananas": [
+  0.6,
+  0.179,
+  0.244
+ ],
+ "bar_chair_round_01": [
+  0.483,
+  0.751,
+  0.486
+ ],
+ "binder_notebook": [
+  0.584,
+  0.025,
+  0.2
+ ],
+ "book_encyclopedia_set_01": [
+  0.551,
+  0.237,
+  0.163
+ ],
+ "boombox": [
+  0.724,
+  0.47,
+  0.186
+ ],
+ "brass_candleholders": [
+  1.053,
+  0.835,
+  0.365
+ ],
+ "brass_pan_01": [
+  0.191,
+  0.053,
+  0.45
+ ],
+ "brass_vase_01": [
+  0.227,
+  0.692,
+  0.227
+ ],
+ "brass_vase_02": [
+  0.21,
+  0.529,
+  0.21
+ ],
+ "caged_hanging_light": [
+  1.162,
+  0.75,
+  0.315
+ ],
+ "calathea_orbifolia_01": [
+  2.492,
+  0.424,
+  1.194
+ ],
+ "cardboard_box_01": [
+  0.387,
+  0.342,
+  0.516
+ ],
+ "carrot_cake": [
+  0.225,
+  0.098,
+  0.225
+ ],
+ "carved_wooden_elephant": [
+  0.109,
+  0.096,
+  0.058
+ ],
+ "cassette_player": [
+  0.129,
+  0.237,
+  0.049
+ ],
+ "ceiling_fan": [
+  1.463,
+  0.516,
+  1.463
+ ],
+ "ceramic_pot": [
+  0.656,
+  0.372,
+  0.502
+ ],
+ "ceramic_vase_01": [
+  0.204,
+  0.4,
+  0.204
+ ],
+ "ceramic_vase_02": [
+  0.218,
+  0.309,
+  0.218
+ ],
+ "ceramic_vase_03": [
+  0.112,
+  0.414,
+  0.112
+ ],
+ "ceramic_vase_04": [
+  0.181,
+  0.342,
+  0.181
+ ],
+ "chess_set": [
+  0.553,
+  0.112,
+  0.553
+ ],
+ "chinese_armchair": [
+  0.848,
+  1.587,
+  0.789
+ ],
+ "chinese_cabinet": [
+  1.263,
+  2.872,
+  0.545
+ ],
+ "chinese_commode": [
+  4.49,
+  2.02,
+  1.17
+ ],
+ "chinese_tea_table": [
+  0.841,
+  0.499,
+  0.836
+ ],
+ "classic_laptop": [
+  0.652,
+  0.543,
+  0.486
+ ],
+ "coffee_table_round_01": [
+  1.301,
+  0.491,
+  1.301
+ ],
+ "concrete_cat_statue": [
+  0.153,
+  0.283,
+  0.25
+ ],
+ "croissant": [
+  0.2,
+  0.062,
+  0.076
+ ],
+ "dartboard": [
+  0.451,
+  0.451,
+  0.04
+ ],
+ "desk_lamp_arm_01": [
+  0.202,
+  0.893,
+  0.614
+ ],
+ "dining_chair_02": [
+  0.434,
+  0.973,
+  0.576
+ ],
+ "dining_table": [
+  2.256,
+  0.877,
+  1.39
+ ],
+ "drawer_cabinet": [
+  1.141,
+  1.881,
+  0.488
+ ],
+ "electric_stove": [
+  0.503,
+  0.859,
+  0.648
+ ],
+ "fancy_picture_frame_01": [
+  0.603,
+  0.464,
+  0.02
+ ],
+ "fern_02": [
+  1.973,
+  0.428,
+  1.724
+ ],
+ "folding_wooden_stool": [
+  0.528,
+  0.442,
+  0.547
+ ],
+ "food_apple_01": [
+  0.098,
+  0.085,
+  0.096
+ ],
+ "gallinera_chair": [
+  0.581,
+  1.034,
+  0.604
+ ],
+ "gallinera_table": [
+  0.83,
+  0.488,
+  0.518
+ ],
+ "gaming_console": [
+  0.325,
+  0.1,
+  0.319
+ ],
+ "garden_gnome": [
+  0.258,
+  0.599,
+  0.21
+ ],
+ "hanging_industrial_lamp": [
+  0.55,
+  1.355,
+  0.55
+ ],
+ "hanging_picture_frame_01": [
+  0.594,
+  0.841,
+  0.016
+ ],
+ "hanging_picture_frame_02": [
+  0.752,
+  0.5,
+  0.033
+ ],
+ "horse_statue_01": [
+  0.165,
+  0.221,
+  0.108
+ ],
+ "industrial_coffee_table": [
+  0.778,
+  0.638,
+  0.758
+ ],
+ "industrial_pipe_lamp": [
+  0.183,
+  0.364,
+  0.262
+ ],
+ "industrial_wall_lamp": [
+  0.273,
+  0.43,
+  0.14
+ ],
+ "industrial_wall_sconce": [
+  0.15,
+  0.342,
+  0.252
+ ],
+ "jug_01": [
+  0.275,
+  0.211,
+  0.168
+ ],
+ "lambis_shell": [
+  0.139,
+  0.047,
+  0.075
+ ],
+ "lantern_chandelier_01": [
+  0.579,
+  0.878,
+  0.575
+ ],
+ "lemon": [
+  0.069,
+  0.095,
+  0.068
+ ],
+ "mantel_clock_01": [
+  0.342,
+  0.16,
+  0.126
+ ],
+ "marble_bust_01": [
+  0.272,
+  0.515,
+  0.3
+ ],
+ "metal_office_desk": [
+  2,
+  0.787,
+  0.947
+ ],
+ "metal_stool_01": [
+  0.352,
+  0.883,
+  0.355
+ ],
+ "mid_century_lounge_chair": [
+  1.009,
+  1.169,
+  1.19
+ ],
+ "modern_arm_chair_01": [
+  0.82,
+  1.023,
+  0.987
+ ],
+ "modern_ceiling_lamp_01": [
+  0.432,
+  0.952,
+  0.432
+ ],
+ "modern_coffee_table_01": [
+  0.6,
+  0.39,
+  1.202
+ ],
+ "modern_coffee_table_02": [
+  1.199,
+  0.369,
+  1.2
+ ],
+ "modern_wooden_cabinet": [
+  2.44,
+  0.68,
+  0.52
+ ],
+ "old_bed_frame": [
+  0.905,
+  1.201,
+  2.002
+ ],
+ "ornate_mirror_01": [
+  0.487,
+  0.744,
+  0.026
+ ],
+ "outdoor_table_chair_set_01": [
+  1.085,
+  0.859,
+  1.823
+ ],
+ "pachira_aquatica_01": [
+  6.869,
+  1.904,
+  0.997
+ ],
+ "painted_wooden_bench": [
+  1.165,
+  0.889,
+  0.496
+ ],
+ "painted_wooden_cabinet": [
+  1.195,
+  1.182,
+  0.617
+ ],
+ "painted_wooden_cabinet_02": [
+  0.997,
+  2.569,
+  0.723
+ ],
+ "painted_wooden_chair_01": [
+  0.432,
+  0.956,
+  0.54
+ ],
+ "painted_wooden_nightstand": [
+  0.505,
+  0.616,
+  0.509
+ ],
+ "painted_wooden_shelves": [
+  0.511,
+  1.125,
+  0.367
+ ],
+ "painted_wooden_sofa": [
+  2.452,
+  1.281,
+  0.787
+ ],
+ "painted_wooden_table": [
+  2.406,
+  0.959,
+  1.137
+ ],
+ "planter_box_01": [
+  0.913,
+  0.425,
+  0.414
+ ],
+ "planter_box_02": [
+  1.252,
+  0.453,
+  0.467
+ ],
+ "planter_box_03": [
+  0.914,
+  0.855,
+  0.656
+ ],
+ "planter_pot_clay": [
+  0.266,
+  0.222,
+  0.263
+ ],
+ "plastic_monobloc_chair_01": [
+  0.642,
+  0.88,
+  0.628
+ ],
+ "portable_cassette_player": [
+  0.172,
+  0.13,
+  0.04
+ ],
+ "pot_enamel_01": [
+  0.263,
+  0.178,
+  0.18
+ ],
+ "potted_plant_01": [
+  0.587,
+  1.35,
+  0.634
+ ],
+ "potted_plant_02": [
+  0.701,
+  0.841,
+  0.657
+ ],
+ "potted_plant_04": [
+  0.168,
+  0.267,
+  0.185
+ ],
+ "round_wooden_table_01": [
+  1.399,
+  1.005,
+  1.399
+ ],
+ "round_wooden_table_02": [
+  0.796,
+  0.746,
+  0.796
+ ],
+ "rubber_duck_toy": [
+  0.213,
+  0.286,
+  0.3
+ ],
+ "scandinavian_masonry_heater": [
+  1.168,
+  2.36,
+  1.335
+ ],
+ "shrub_03": [
+  1.367,
+  0.403,
+  0.151
+ ],
+ "shrub_sorrel_01": [
+  0.352,
+  0.058,
+  0.146
+ ],
+ "side_table_01": [
+  0.55,
+  0.551,
+  0.45
+ ],
+ "side_table_tall_01": [
+  0.384,
+  0.761,
+  0.384
+ ],
+ "small_wooden_table_01": [
+  0.916,
+  0.533,
+  0.44
+ ],
+ "sofa_02": [
+  1.807,
+  0.71,
+  0.818
+ ],
+ "sofa_03": [
+  2.731,
+  1.118,
+  0.925
+ ],
+ "standing_chalkboard_01": [
+  0.92,
+  1.509,
+  0.759
+ ],
+ "standing_picture_frame_01": [
+  0.1,
+  0.25,
+  0.201
+ ],
+ "standing_picture_frame_02": [
+  0.102,
+  0.266,
+  0.217
+ ],
+ "stationery_supplies": [
+  0.302,
+  0.164,
+  0.084
+ ],
+ "steel_frame_shelves_01": [
+  10.973,
+  21.405,
+  5.02
+ ],
+ "steel_frame_shelves_03": [
+  2.351,
+  2.312,
+  0.721
+ ],
+ "stone_fire_pit": [
+  1.448,
+  0.388,
+  1.433
+ ],
+ "strawberry_chocolate_cake": [
+  0.244,
+  0.079,
+  0.24
+ ],
+ "street_lamp_01": [
+  0.704,
+  3.871,
+  0.387
+ ],
+ "tea_set_01": [
+  0.918,
+  0.165,
+  0.484
+ ],
+ "television_02": [
+  0.4,
+  0.411,
+  0.35
+ ],
+ "throw_pillows_01": [
+  1.036,
+  0.45,
+  0.755
+ ],
+ "treasure_chest": [
+  0.959,
+  0.619,
+  0.523
+ ],
+ "tree_stump_01": [
+  1.425,
+  0.573,
+  1.59
+ ],
+ "vintage_cabinet_01": [
+  2.022,
+  2.235,
+  0.67
+ ],
+ "vintage_day_bed": [
+  1.973,
+  1.127,
+  0.855
+ ],
+ "vintage_electric_kettle": [
+  0.321,
+  0.305,
+  0.249
+ ],
+ "vintage_grandfather_clock_01": [
+  0.626,
+  2.191,
+  0.427
+ ],
+ "vintage_microwave": [
+  1.074,
+  0.526,
+  0.746
+ ],
+ "vintage_oil_lamp": [
+  0.22,
+  0.802,
+  0.22
+ ],
+ "vintage_suitcase": [
+  1.608,
+  0.568,
+  0.239
+ ],
+ "vintage_video_camera": [
+  0.071,
+  0.145,
+  0.133
+ ],
+ "vintage_wooden_drawer_01": [
+  1.715,
+  1.091,
+  1.007
+ ],
+ "wall_clock": [
+  0.32,
+  0.32,
+  0.047
+ ],
+ "watering_can_metal_01": [
+  0.191,
+  0.197,
+  0.452
+ ],
+ "wicker_basket_01": [
+  0.383,
+  0.117,
+  0.295
+ ],
+ "wicker_basket_02": [
+  0.347,
+  0.2,
+  0.254
+ ],
+ "wine_bottles_01": [
+  0.676,
+  0.331,
+  0.081
+ ],
+ "wooden_bookshelf_worn": [
+  1.374,
+  2.063,
+  0.581
+ ],
+ "wooden_bowl_01": [
+  0.313,
+  0.094,
+  0.309
+ ],
+ "wooden_bowl_02": [
+  0.131,
+  0.073,
+  0.125
+ ],
+ "wooden_candlestick": [
+  0.097,
+  0.22,
+  0.099
+ ],
+ "wooden_crate_01": [
+  0.825,
+  0.35,
+  0.409
+ ],
+ "wooden_cutting_board": [
+  0.45,
+  0.041,
+  0.247
+ ],
+ "wooden_display_shelves_01": [
+  0.371,
+  1.556,
+  1.078
+ ],
+ "wooden_lantern_01": [
+  0.221,
+  0.53,
+  0.235
+ ],
+ "wooden_picnic_table": [
+  2.241,
+  0.746,
+  3.022
+ ],
+ "wooden_stool_01": [
+  0.425,
+  0.437,
+  0.442
+ ]
+}
