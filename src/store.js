@@ -34,6 +34,8 @@ export const deleteSpace = id => tx('spaces', 'readwrite', s => s.delete(id));
 export const listSpaces = () => tx('spaces', 'readonly', s => s.getAll()).then(a => (a || []).sort((x, y) => y.updated - x.updated));
 export const putImage = (id, dataUrl) => tx('images', 'readwrite', s => s.put(dataUrl, id));
 export const getImage = id => tx('images', 'readonly', s => s.get(id));
+export const listImageKeys = () => tx('images', 'readonly', s => s.getAllKeys()).then(a => a || []);
+export const deleteImage = id => tx('images', 'readwrite', s => s.delete(id));
 export const putThumb = (id, dataUrl) => tx('thumbs', 'readwrite', s => s.put(dataUrl, id));
 export const getThumb = id => tx('thumbs', 'readonly', s => s.get(id));
 

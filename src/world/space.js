@@ -1,7 +1,7 @@
 // Gzowo Land: one Space (rooms + items) and its live three.js scene, incl. cutaway walls
 import * as THREE from 'three';
 import { buildFloors, buildWalls, buildCeilings, wallSegments, roomsBox, G, FLOOR_Y } from './structure.js';
-import { buildItem, itemDef } from './catalog.js';
+import { buildItem, itemDef, applyMats } from './catalog.js';
 
 const SHADOW_ONLY = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
 
@@ -46,6 +46,7 @@ export class Space {
     this.rebuild();
     this.syncItems();
     this.e.setEnv({ time: this.data.env.time ?? 17.2, north: this.data.env.north ?? 35, weather: this.data.env.weather || 'clear' });
+    this.e.setCanopy(!!this.data.env.trees, 0);
     this.wallMode = this.data.env.walls || 'cut';
   }
 
@@ -67,6 +68,7 @@ export class Space {
     const b = rooms.length ? roomsBox(rooms, 1) : new THREE.Box3(new THREE.Vector3(-4, 0, -4), new THREE.Vector3(4, 2, 4));
     for (const o of this.objs.values()) if (!o.parent || o.parent === this.itemsG) b.expandByObject(o);
     this.e.fitShadow(b);
+    this.e.weather && this.e.weather.setArea(b, rooms);
     this.updateProbe();
     this.updateCutaway(true);
     this.e.requestRender();
@@ -131,7 +133,8 @@ export class Space {
     const prev = this.json.get(it.id);
     if (o && prev === j) return o;
     const prevRec = prev ? JSON.parse(prev) : null;
-    const needsBuild = !o || !prevRec || prevRec.t !== it.t || JSON.stringify(prevRec.mats) !== JSON.stringify(it.mats) || prevRec.img !== it.img || JSON.stringify(prevRec.opt) !== JSON.stringify(it.opt);
+    const needsBuild = !o || !prevRec || prevRec.t !== it.t || prevRec.img !== it.img || JSON.stringify(prevRec.opt) !== JSON.stringify(it.opt);
+    const matsChanged = !needsBuild && JSON.stringify(prevRec.mats) !== JSON.stringify(it.mats);
     if (needsBuild) {
       const old = o;
       o = new THREE.Group();
@@ -146,6 +149,8 @@ export class Space {
         if (this.objs.get(it.id) !== o) return;
         body.add(model);
         o.userData.ready = true;
+        const cur = this.item(it.id);
+        if (cur && JSON.stringify(cur.mats) !== JSON.stringify(it.mats)) applyMats(model, cur.mats);
         this._lampsDirty = true;
         this.e.requestRender();
         this.onItemReady && this.onItemReady(it.id);
@@ -159,6 +164,7 @@ export class Space {
     o.getObjectByName('body').scale.fromArray(it.s || [1, 1, 1]);
     o.userData.item = it;
     this.json.set(it.id, j);
+    if (matsChanged && o.userData.ready) { applyMats(o.getObjectByName('body'), it.mats); this.e.requestRender(); }
     if (it.id !== 'ghost') this.e.scheduleProbe(900);
     if (itemDef(it.t)?.light) this._lampsDirty = true;
     const prevCut = prevRec && itemDef(prevRec.t)?.cut;

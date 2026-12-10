@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { OPENINGS } from './proc.js';
 import { FURNITURE } from './furniture.js';
+import { FIXTURES } from './fixtures.js';
 import { SURFACES, surfaceMaterial, cloneTex, WHITE } from './materials.js';
 
 export const CATEGORIES = [
@@ -26,6 +27,8 @@ export const CATEGORIES = [
 export const ITEMS = {};
 for (const [id, d] of Object.entries(OPENINGS)) ITEMS[id] = { ...d, id, cat: 'openings', mount: 'wallcut', proc: true };
 for (const [id, d] of Object.entries(FURNITURE)) ITEMS[id] = { ...d, id, proc: true };
+for (const [id, d] of Object.entries(FIXTURES)) ITEMS[id] = { ...d, id, proc: true };
+ITEMS.group = { id: 'group', name: 'Group', cat: null, hidden: true, proc: true, group: true, mount: 'floor', size: [1, 1, 1], build: () => new THREE.Group() };
 
 export function registerItems(list) { for (const d of list) ITEMS[d.id] = { ...ITEMS[d.id], ...d }; }
 export function itemDef(t) { return ITEMS[t]; }
@@ -78,7 +81,7 @@ function prepareMaterials(model, it) {
       if (!m) return m;
       if (seen.has(m)) return seen.get(m);
       const c = m.clone();
-      c.userData = { ...m.userData, original: m, part: m.userData.part || prettyPart(m.name, i++) };
+      c.userData = { ...m.userData, original: m, part: m.userData.noPart ? null : m.userData.part || prettyPart(m.name, i++) };
       if (c.map) c.map.anisotropy = 8;
       seen.set(m, c);
       return c;
@@ -107,7 +110,7 @@ export function applyFinish(m, ov) {
   if (s) {
     if (s.tex) {
       const src = surfaceMaterial({ m: ov.m });
-      const rep = ov.m && s.kind === 'fabric' ? 3 : 2;
+      const rep = orig?.userData.meterUV ? 1 / (s.size || 1) : s.kind === 'fabric' ? 3 : 2;
       for (const k of ['map', 'normalMap', 'roughnessMap']) {
         if (!src[k]) continue;
         const t = cloneTex(src[k]);
@@ -155,7 +158,15 @@ export async function buildItem(it, space) {
   }
   model.traverse(o => { if (o.isMesh) { o.castShadow = o.castShadow !== false && !(o.material && o.material.userData && o.material.userData.glass); o.receiveShadow = true; } });
   prepareMaterials(model, it);
+  if (it.opt && it.opt.off) model.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && m.emissiveIntensity > 0 && m.emissive && m.emissive.getHex()) m.emissiveIntensity = 0; });
   return model;
+}
+
+export function applyMats(model, mats = {}) {
+  model.traverse(o => {
+    if (!o.isMesh) return;
+    for (const m of [].concat(o.material)) if (m && m.userData.part) applyFinish(m, mats[m.userData.part] || {});
+  });
 }
 
 export function preload(def) { if (def && def.file) loadGLB(def.file); }

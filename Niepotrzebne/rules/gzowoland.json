@@ -1,0 +1,136 @@
+{
+  "index": {
+    ".read": true,
+    ".indexOn": [
+      "u"
+    ],
+    "$id": {
+      ".write": "$id.matches(/^[a-z0-9]{6,20}$/) && newData.parent().parent().child('auth').child($id).child('t').val() === now",
+      ".validate": "newData.hasChildren(['n', 'by', 'u', 'c'])",
+      "n": {
+        ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+      },
+      "by": {
+        ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24"
+      },
+      "u": {
+        ".validate": "newData.val() === now"
+      },
+      "c": {
+        ".validate": "newData.isNumber()"
+      },
+      "rooms": {
+        ".validate": "newData.isNumber()"
+      },
+      "items": {
+        ".validate": "newData.isNumber()"
+      },
+      "area": {
+        ".validate": "newData.isNumber()"
+      },
+      "r": {
+        ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{6,20}$/)"
+      },
+      "rn": {
+        ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+      },
+      "rb": {
+        ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24"
+      },
+      "$other": {
+        ".validate": false
+      }
+    }
+  },
+  "data": {
+    "$id": {
+      ".read": true,
+      ".write": "$id.matches(/^[a-z0-9]{6,20}$/) && newData.parent().parent().child('auth').child($id).child('t').val() === now",
+      ".validate": "newData.isString() && newData.val().length <= 600000"
+    }
+  },
+  "covers": {
+    "$id": {
+      ".read": true,
+      ".write": "$id.matches(/^[a-z0-9]{6,20}$/) && newData.parent().parent().child('auth').child($id).child('t').val() === now",
+      ".validate": "newData.isString() && newData.val().length <= 400000 && newData.val().beginsWith('data:image/')"
+    }
+  },
+  "imgs": {
+    "$id": {
+      ".read": true,
+      ".write": "$id.matches(/^[a-z0-9]{6,20}$/) && newData.parent().parent().child('auth').child($id).child('t').val() === now",
+      "$img": {
+        ".validate": "$img.matches(/^img[a-z0-9]{4,16}$/) && newData.hasChildren(['url', 'a'])",
+        "url": {
+          ".validate": "newData.isString() && newData.val().length <= 300000 && newData.val().beginsWith('data:image/')"
+        },
+        "a": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  },
+  "owners": {
+    "$id": {
+      ".write": "$id.matches(/^[a-z0-9]{6,20}$/) && !data.exists()",
+      "$s": {
+        ".validate": "$s.matches(/^[a-z0-9]{24,40}$/) && newData.val() === true"
+      }
+    }
+  },
+  "auth": {
+    "$id": {
+      ".write": "$id.matches(/^[a-z0-9]{6,20}$/)",
+      ".validate": "newData.hasChildren(['s', 't']) && newData.child('t').val() === now && (data.parent().parent().child('owners').child($id).child(newData.child('s').val()).exists() || newData.parent().parent().child('owners').child($id).child(newData.child('s').val()).exists())",
+      "s": {
+        ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{24,40}$/)"
+      },
+      "t": {
+        ".validate": "newData.val() === now"
+      },
+      "$other": {
+        ".validate": false
+      }
+    }
+  },
+  "hearts": {
+    ".read": true,
+    "$id": {
+      "$uid": {
+        ".write": "$id.matches(/^[a-z0-9]{6,20}$/) && $uid.matches(/^u[0-9a-f]{36}$/)",
+        ".validate": "newData.val() === 1"
+      }
+    }
+  },
+  "guestbook": {
+    "$id": {
+      ".read": true,
+      ".indexOn": [
+        "t"
+      ],
+      "$e": {
+        ".write": "$id.matches(/^[a-z0-9]{6,20}$/) && $e.matches(/^[a-z0-9]{10,24}$/) && ((!data.exists() && newData.exists()) || (!newData.exists() && newData.parent().parent().parent().child('auth').child($id).child('t').val() === now))",
+        ".validate": "newData.hasChildren(['n', 'm', 't', 'by'])",
+        "n": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24"
+        },
+        "m": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 280"
+        },
+        "t": {
+          ".validate": "newData.val() === now"
+        },
+        "by": {
+          ".validate": "newData.isString() && newData.val().matches(/^u[0-9a-f]{36}$/)"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

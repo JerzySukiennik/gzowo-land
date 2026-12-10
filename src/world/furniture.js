@@ -1,4 +1,4 @@
-// Gzowo Land: procedural furniture (modern sofa, block table, arc lamp, rugs) with named, recolorable parts
+// Gzowo Land: procedural furniture (modern sofa, block table, arc lamp, rugs, trees) with named, recolorable parts
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -25,7 +25,7 @@ function part(name, spec) {
   const base = surfaceMaterial(spec);
   const m = base.clone();
   m.name = name;
-  m.userData = { defaults: { c: spec.c || '#ffffff', m: spec.m || null } };
+  m.userData = { defaults: { c: spec.c || '#ffffff', m: spec.m || null }, meterUV: true };
   return m;
 }
 
@@ -320,3 +320,5 @@ export const FURNITURE = {
   rug_wool: { name: 'Wool rug', cat: 'decor', icon: 'floor', mount: 'floor', flat: true, size: [2.0, 0.014, 2.8], build: () => rug({ kind: 'wool', w: 2.0, d: 2.8 }) },
   rug_kilim: { name: 'Kilim runner', cat: 'decor', icon: 'floor', mount: 'floor', flat: true, size: [0.8, 0.014, 2.4], build: () => rug({ kind: 'kilim', w: 0.8, d: 2.4 }) },
 };
+
+export { seeded, meterUV, part, plain, rbox, merged };

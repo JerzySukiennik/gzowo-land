@@ -30,7 +30,7 @@ export class Orbit {
   }
 
   begin(e, mode) {
-    if (!this.enabled) return;
+    if (!this.enabled || this.paused) return;
     this.drag = { mode, x: e.clientX, y: e.clientY, id: e.pointerId, moved: 0 };
     this.lastMoved = 0;
     this.e.canvas.style.cursor = mode === 'pan' ? 'grabbing' : 'grab';
@@ -52,7 +52,7 @@ export class Orbit {
       const fwd = new THREE.Vector3(-Math.sin(this.cur.yaw), 0, -Math.cos(this.cur.yaw));
       this.goal.target.addScaledVector(right, -dx * s).addScaledVector(fwd, dy * s / Math.max(0.35, Math.sin(this.cur.pitch)));
     }
-    this.e.requestRender();
+    this.e.requestRender(false);
   }
 
   _up() {
@@ -64,14 +64,14 @@ export class Orbit {
 
   wheel(e) {
     e.preventDefault();
-    if (!this.enabled) return;
+    if (!this.enabled || this.paused) return;
     const k = Math.exp(THREE.MathUtils.clamp(e.deltaY, -60, 60) * 0.0028);
     const nd = THREE.MathUtils.clamp(this.goal.dist * k, this.min, this.max);
     const f = 1 - nd / this.goal.dist;
     const p = this.pointOnPlane(e.clientX, e.clientY, this.goal.target.y);
     if (p && f > 0) this.goal.target.lerp(p, f * 0.9);
     this.goal.dist = nd;
-    this.e.requestRender();
+    this.e.requestRender(false);
   }
 
   pointOnPlane(x, y, h = 0) {
@@ -89,10 +89,11 @@ export class Orbit {
     if (opts.yaw != null) this.goal.yaw = opts.yaw;
     if (opts.pitch != null) this.goal.pitch = opts.pitch;
     if (opts.instant) { this.cur.target.copy(this.goal.target); Object.assign(this.cur, { yaw: this.goal.yaw, pitch: this.goal.pitch, dist: this.goal.dist }); }
-    this.e.requestRender();
+    this.e.requestRender(false);
   }
 
   update(dt) {
+    if (this.paused) return false;
     if (this.enabled && this.keys.size) {
       const sp = this.cur.dist * 0.9 * dt;
       const fwd = new THREE.Vector3(-Math.sin(this.cur.yaw), 0, -Math.cos(this.cur.yaw));

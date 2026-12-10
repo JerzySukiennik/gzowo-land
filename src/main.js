@@ -1,13 +1,17 @@
 // Gzowo Land: boot and app state (menu <-> editor), menu scene, diorama thumbnails
 import * as THREE from 'three';
 import { Engine } from './engine/render.js';
+import { Sound } from './engine/sound.js';
 import { Orbit } from './engine/orbit.js';
 import { Space, emptySpace, uid } from './world/space.js';
 import { roomsBox } from './world/structure.js';
 import { registerItems } from './world/catalog.js';
+import { provideImage } from './world/images.js';
 import { setTexLoadHook } from './world/materials.js';
 import { Menu } from './ui/menu.js';
 import { Editor } from './ui/editor.js';
+import { Visit } from './ui/visit.js';
+import * as net from './net.js';
 import * as store from './store.js';
 
 const bootBar = document.querySelector('#boot .boot-bar i');
@@ -24,7 +28,11 @@ const app = {
   space: null,
   menu: null,
   editor: null,
+  visit: null,
 };
+engine.setQuality(store.settings().gfx || 'high');
+app.sound = new Sound(engine);
+app.sound.orbit = orbit;
 window.gz = app;
 
 const MENU_SHOT = { pos: [3.7, 1.3, 7.1], look: [1.6, 1.05, 1.4], fov: 47, shift: 0.075 };
@@ -94,8 +102,9 @@ function menuCamera(instant) {
   engine.setShift(s.shift || 0);
 }
 
-app.toMenu = () => {
+app.toMenu = (page, focus) => {
   if (app.editor) { app.editor.saveThumb(); app.editor.close(); app.editor = null; }
+  if (app.visit) { app.visit.close(); app.visit = null; }
   const sp = setSpace(menuSpace());
   sp.lampBoost = 1.4;
   sp.setCeilings(true);
@@ -113,11 +122,15 @@ app.toMenu = () => {
   orbit.enabled = false;
   app.menu = new Menu(app);
   app.menu.open();
+  app.sound.setScene('menu', sp);
+  if (page === 'explore') app.menu.explore(focus);
   if (location.hash) history.replaceState(null, '', location.pathname);
 };
 
-app.openSpace = data => {
+function enterWorld() {
   if (app.menu) { app.menu.close(); app.menu = null; }
+  if (app.editor) { app.editor.saveThumb(); app.editor.close(); app.editor = null; }
+  if (app.visit) { app.visit.close(); app.visit = null; }
   engine.setPaused(false);
   engine.setCanopy(false);
   engine.setShadowRate(0);
@@ -132,11 +145,41 @@ app.openSpace = data => {
   engine.setShift(0);
   orbit.parallaxGoal.set(0, 0);
   orbit.parallax.set(0, 0);
+}
+
+app.openSpace = data => {
+  enterWorld();
   const sp = setSpace(data);
   app.editor = new Editor(app);
   app.editor.open(sp);
+  app.sound.setScene('edit', sp);
   history.replaceState(null, '', '#edit/' + data.id);
   localStorage.setItem('gzowoland.last', data.id);
+};
+
+app.visitSpace = async (pub, got) => {
+  got ||= await net.getSpace(pub.id);
+  if (!got) throw new Error('gone');
+  if (!pub.n) pub = { id: pub.id, ...((await net.getMeta(pub.id)) || {}) };
+  for (const [k, v] of Object.entries(got.imgs || {})) provideImage(k, v);
+  enterWorld();
+  const sp = setSpace(got.data);
+  app.visit = new Visit(app, pub, got.data, got.imgs);
+  app.visit.open(sp);
+  app.sound.setScene('visit', sp);
+  history.replaceState(null, '', '#visit/' + pub.id);
+};
+
+app.remix = async (pub, data, imgs) => {
+  const d = JSON.parse(JSON.stringify(data));
+  d.id = uid('s');
+  d.name = ((pub.n || data.name || 'Space') + ' remix').slice(0, 40);
+  d.created = d.updated = Date.now();
+  d.remix = { id: pub.id, n: pub.n || data.name || '', by: pub.by || '' };
+  for (const [k, v] of Object.entries(imgs || {})) if (!(await store.getImage(k))) await store.putImage(k, { url: v.url, a: v.a, t: Date.now() });
+  await store.saveSpace(d);
+  app.openSpace(d);
+  app.editor.toast('Remixed into My Spaces');
 };
 
 app.createSpace = name => {
@@ -216,9 +259,11 @@ async function boot() {
     if (r.ok) registerItems(await r.json());
   } catch (e) { /* catalog optional during development */ }
   progress(0.6);
-  const m = location.hash.match(/^#edit\/(\w+)/);
+  const m = location.hash.match(/^#edit\/(\w+)/), v = location.hash.match(/^#visit\/([a-z0-9]+)/);
   const saved = m && await store.loadSpace(m[1]);
-  if (saved) app.openSpace(saved); else app.toMenu();
+  if (saved) app.openSpace(saved);
+  else if (v) { try { await app.visitSpace({ id: v[1] }); } catch (e) { app.toMenu('explore'); } }
+  else app.toMenu();
   progress(1);
   setTimeout(() => document.getElementById('boot').classList.add('gone'), 350);
 }

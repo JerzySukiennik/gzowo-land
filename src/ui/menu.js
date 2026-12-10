@@ -1,6 +1,7 @@
 // Gzowo Land: main menu over a live interior, My Spaces carousel of dioramas, settings
 import { icon, h } from './icons.js';
 import * as store from '../store.js';
+import * as net from '../net.js';
 
 const area = sp => Math.round((sp.rooms || []).filter(r => !r.open).reduce((a, r) => a + r.w * r.d, 0));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -48,7 +49,7 @@ export class Menu {
     m.querySelector('.csub').textContent = last ? last.name : 'Start in an empty void';
     m.querySelector('[data-a=cont]').onclick = () => (last ? this.app.openSpace(last) : this.withNick(() => this.newSpace()));
     m.querySelector('[data-a=mine]').onclick = () => this.mySpaces();
-    m.querySelector('[data-a=explore]').onclick = () => this.toast('Explore opens with the public gallery, coming next');
+    m.querySelector('[data-a=explore]').onclick = () => this.explore();
     m.querySelector('[data-a=settings]').onclick = () => this.settings();
     m.querySelector('[data-a=quit]').onclick = () => { location.href = 'https://gzowo.fun'; };
     const who = h(`<button class="who rise">${icon('user')}<span></span></button>`);
@@ -226,6 +227,142 @@ export class Menu {
     this.loadThumbs(pg);
   }
 
+  async explore(focusId) {
+    this.closeSheet();
+    this.covers ||= new Map();
+    const el = h(`<div class="page light explore">
+      <header>
+        <button class="pg-link" data-a="back">${icon('arrowl')}<span>Back</span></button>
+        <h1>Explore</h1>
+        <div class="seg"><button data-s="new" class="on">New</button><button data-s="loved">Loved</button></div>
+      </header>
+      <div class="car"><div class="track"></div>
+        <button class="chev prev" aria-label="Previous">${icon('chevl')}</button>
+        <button class="chev next" aria-label="Next">${icon('chevr')}</button>
+      </div>
+      <div class="info">
+        <h2>Loading…</h2>
+        <div class="meta">Fetching what people have built</div>
+        <div class="acts"><button class="dark" data-a="open"><span>Visit</span>${icon('arrow')}</button><button class="more heartb" data-a="heart" aria-label="Heart">${icon('heart')}<b></b></button></div>
+        <div class="count"></div>
+      </div>
+    </div>`);
+    this.root.append(el);
+    requestAnimationFrame(() => el.classList.add('in'));
+    setTimeout(() => { if (this.page && this.page.el === el) this.app.engine.setPaused(true); }, 450);
+    const pg = this.page = { el, list: [], all: [], cur: 0, cards: [], kind: 'pub', sort: 'new' };
+    el.classList.add('empty');
+    el.querySelector('[data-a=back]').onclick = () => this.closePage();
+    el.querySelector('.prev').onclick = () => this.go(pg.cur - 1);
+    el.querySelector('.next').onclick = () => this.go(pg.cur + 1);
+    el.querySelector('[data-a=open]').onclick = () => pg.list.length ? this.visit(pg.list[pg.cur]) : this.closePage();
+    el.querySelector('[data-a=heart]').onclick = () => this.heart(pg);
+    for (const b of el.querySelectorAll('.seg button')) b.onclick = () => {
+      if (pg.sort === b.dataset.s) return;
+      pg.sort = b.dataset.s;
+      for (const x of el.querySelectorAll('.seg button')) x.classList.toggle('on', x === b);
+      const id = pg.list[pg.cur]?.id;
+      this.fillPub(pg, b.dataset.s === 'loved' ? null : id);
+    };
+    this.bindCar(pg, () => pg.list.length && this.visit(pg.list[pg.cur]));
+    try { pg.all = await net.listPublic(); } catch (e) {
+      if (this.page !== pg) return;
+      el.querySelector('.info h2').textContent = 'Can’t reach the gallery';
+      el.querySelector('.meta').textContent = 'Check your connection and try again.';
+      el.querySelector('[data-a=open] span').textContent = 'Back';
+      return;
+    }
+    if (this.page !== pg) return;
+    if (!pg.all.length) {
+      el.querySelector('.info h2').textContent = 'Nothing shared yet';
+      el.querySelector('.meta').textContent = 'Publish a space from the editor and it shows up here.';
+      el.querySelector('[data-a=open] span').textContent = 'Back';
+      return;
+    }
+    el.classList.remove('empty');
+    this.fillPub(pg, focusId);
+  }
+
+  fillPub(pg, focusId) {
+    const list = pg.all.slice();
+    if (pg.sort === 'loved') list.sort((a, b) => b.hearts - a.hearts || b.u - a.u);
+    pg.list = list;
+    const track = pg.el.querySelector('.track');
+    track.innerHTML = '';
+    pg.cards = [];
+    list.forEach((sp, i) => {
+      const c = h(`<button class="dio"><img alt=""><div class="ph"></div></button>`);
+      c.onclick = () => { if (i === pg.cur) this.visit(sp); else this.go(i); };
+      track.append(c);
+      pg.cards.push(c);
+    });
+    pg.cur = Math.max(0, list.findIndex(s => s.id === focusId));
+    this.go(pg.cur, true);
+    this.loadCovers(pg);
+  }
+
+  bindCar(pg, open) {
+    let wheelT = 0;
+    pg.el.querySelector('.car').addEventListener('wheel', e => {
+      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(d) < 8 || performance.now() - wheelT < 420) return;
+      wheelT = performance.now();
+      this.go(pg.cur + Math.sign(d));
+    }, { passive: true });
+    pg.key = e => {
+      if (e.key === 'ArrowLeft') this.go(pg.cur - 1);
+      else if (e.key === 'ArrowRight') this.go(pg.cur + 1);
+      else if (e.key === 'Enter') open();
+      else if (e.key === 'Escape') { if (this._sheet) this.closeSheet(); else this.closePage(); }
+    };
+  }
+
+  async loadCovers(pg) {
+    const order = pg.list.map((_, i) => i).sort((a, b) => Math.abs(a - pg.cur) - Math.abs(b - pg.cur));
+    const run = async () => {
+      while (order.length) {
+        const i = order.shift();
+        const sp = pg.list[i];
+        if (this.page !== pg || pg.list[i] !== sp) return;
+        let url = this.covers.get(sp.id + ':' + sp.u);
+        if (!url) {
+          pg.cards[i].classList.add('busy');
+          try { url = await net.getCover(sp.id); } catch (e) { url = null; }
+          if (url) this.covers.set(sp.id + ':' + sp.u, url);
+        }
+        if (this.page !== pg || pg.list[i] !== sp) return;
+        if (url) this.setThumb(pg, i, url); else pg.cards[i].classList.remove('busy');
+      }
+    };
+    await Promise.all([run(), run(), run()]);
+  }
+
+  async heart(pg) {
+    const sp = pg.list[pg.cur];
+    if (!sp) return;
+    sp.hearted = !sp.hearted;
+    sp.hearts += sp.hearted ? 1 : -1;
+    this.go(pg.cur, true, true);
+    const b = pg.el.querySelector('[data-a=heart]');
+    if (sp.hearted) { b.classList.remove('beat'); void b.offsetWidth; b.classList.add('beat'); }
+    try { await net.setHeart(sp.id, sp.hearted); } catch (e) { this.toast('Couldn’t reach the gallery'); }
+  }
+
+  async visit(sp) {
+    const pg = this.page;
+    const btn = pg && pg.el.querySelector('[data-a=open]');
+    if (btn) { btn.disabled = true; btn.querySelector('span').textContent = 'Opening…'; }
+    try {
+      const got = await net.getSpace(sp.id);
+      if (!got) throw new Error('gone');
+      this.closePage(true);
+      await this.app.visitSpace(sp, got);
+    } catch (e) {
+      this.toast('That space isn’t available any more');
+      if (btn) { btn.disabled = false; btn.querySelector('span').textContent = 'Visit'; }
+    }
+  }
+
   async loadThumbs(pg) {
     const missing = [];
     for (let i = 0; i < pg.list.length; i++) {
@@ -250,7 +387,7 @@ export class Menu {
     c.classList.remove('busy');
   }
 
-  go(i, instant) {
+  go(i, instant, keepInfo) {
     const pg = this.page;
     if (!pg || !pg.list.length) return;
     pg.cur = Math.max(0, Math.min(pg.list.length - 1, i));
@@ -266,12 +403,25 @@ export class Menu {
     });
     const sp = pg.list[pg.cur];
     const info = pg.el.querySelector('.info');
-    info.classList.remove('swap');
-    void info.offsetWidth;
-    info.classList.add('swap');
-    info.querySelector('h2').textContent = sp.name;
-    const m2 = area(sp);
-    info.querySelector('.meta').innerHTML = `Private · ${m2 ? `${m2} m<sup>2</sup>` : `${(sp.items || []).length} things`}`;
+    if (!keepInfo) {
+      info.classList.remove('swap');
+      void info.offsetWidth;
+      info.classList.add('swap');
+    }
+    if (pg.kind === 'pub') {
+      info.querySelector('h2').textContent = sp.n;
+      const bits = [`by ${esc(sp.by)}${sp.mine ? ' (you)' : ''}`, sp.area ? `${sp.area} m<sup>2</sup>` : `${sp.items} things`];
+      if (sp.r) bits.push(`remix of ${esc(sp.rn)}`);
+      info.querySelector('.meta').innerHTML = bits.join(' · ');
+      const hb = pg.el.querySelector('[data-a=heart]');
+      hb.classList.toggle('loved', !!sp.hearted);
+      hb.querySelector('b').textContent = sp.hearts || '';
+    } else {
+      info.querySelector('h2').textContent = sp.name;
+      const m2 = area(sp);
+      const pub = net.publishedAt(sp.id);
+      info.querySelector('.meta').innerHTML = `${pub ? 'Shared on Explore' : 'Private'} · ${m2 ? `${m2} m<sup>2</sup>` : `${(sp.items || []).length} things`}`;
+    }
     info.querySelector('.count').textContent = String(pg.cur + 1).padStart(2, '0') + ' / ' + String(pg.list.length).padStart(2, '0');
     pg.el.querySelector('.prev').disabled = pg.cur === 0;
     pg.el.querySelector('.next').disabled = pg.cur === pg.list.length - 1;

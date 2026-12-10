@@ -6,8 +6,9 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { N8AOPass } from 'n8ao';
+import { Weather } from './weather.js';
 
-const PIXEL_BUDGET = 2.3e6;
+const BUDGET = { high: 2.3e6, balanced: 1.25e6 };
 const LAMP_LIGHTS = 6;
 
 const GradeShader = {
@@ -104,6 +105,7 @@ export class Engine {
 
     this.tickers = new Set();
     this.tickers.add(dt => this._sway(dt));
+    this.weather = new Weather(this);
     this.dirty = true;
     this.last = performance.now();
     this.lastDraw = 0;
@@ -222,10 +224,12 @@ export class Engine {
       this.sky.material.uniforms[k].value.copy(c);
     }
     this.ground.material.opacity = 0.2 * (1 - night * 0.6) * (1 - 0.6 * Math.min(1, cloudy));
+    this.weather && this.weather.setKind(this.env.weather || 'clear');
     this.renderer.toneMappingExposure = (1.0 + night * 0.25) * (this.exposure || 1);
     this.ao.configuration.color.set(night > 0.5 ? 0x05070d : 0x1a120c);
     this.sky.material.uniforms.gain.value = 1 / Math.max(1, this.exposure || 1);
     this._placeSun();
+    this.onEnv && this.onEnv(this.env);
     this.requestRender();
   }
 
@@ -255,7 +259,7 @@ export class Engine {
 
   resize() {
     const w = innerWidth, h = innerHeight;
-    const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(PIXEL_BUDGET / (w * h)));
+    const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt((BUDGET[this.quality] || BUDGET.high) / (w * h)));
     this.dpr = dpr;
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(w, h, false);
@@ -265,6 +269,21 @@ export class Engine {
     if (this.grade) this.grade.uniforms.aspect.value = w / h;
     if (this.shift) this.camera.setViewOffset(w, h, -this.shift * w, 0, w, h); else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
+  }
+
+  setQuality(q) {
+    this.quality = q === 'balanced' ? 'balanced' : 'high';
+    const hi = this.quality === 'high', size = hi ? 4096 : 2048;
+    const sh = this.sun.shadow;
+    if (sh.mapSize.x !== size) {
+      sh.mapSize.set(size, size);
+      if (sh.map) { sh.map.dispose(); sh.map = null; }
+      sh.radius = hi ? 3 : 2;
+    }
+    Object.assign(this.ao.configuration, { aoSamples: hi ? 12 : 8, denoiseSamples: hi ? 6 : 4 });
+    this.resize();
+    this.shadowDirty = true;
+    this.requestRender();
   }
 
   setShift(fx) { this.shift = fx; this.resize(); this.requestRender(); }
@@ -300,8 +319,9 @@ export class Engine {
       this.cubeCam = new THREE.CubeCamera(0.05, 500, this.cubeRT);
       this.pmremGen = new THREE.PMREMGenerator(r);
     }
-    const ov = this.overlay.visible;
+    const ov = this.overlay.visible, wv = this.weather.group.visible;
     this.overlay.visible = false;
+    this.weather.group.visible = false;
     r.render(this.scene, this.camera);
     const auto = r.shadowMap.autoUpdate;
     r.shadowMap.autoUpdate = false;
@@ -325,6 +345,7 @@ export class Engine {
     r.shadowMap.autoUpdate = auto;
     this.sky.material.uniforms.gain.value = gain;
     this.overlay.visible = ov;
+    this.weather.group.visible = wv;
     const night = this.night;
     this.scene.environmentIntensity = 1.0;
     this.fill.intensity = (this.probeFill ?? 0.3) * (1 - night * 0.7);
@@ -342,9 +363,9 @@ export class Engine {
     this.requestRender();
   }
 
-  requestRender() {
+  requestRender(shadows = true) {
     this.dirty = true;
-    this.shadowDirty = true;
+    if (shadows) this.shadowDirty = true;
     if (!this.raf) this.raf = requestAnimationFrame(this._loop);
   }
 
@@ -366,6 +387,9 @@ export class Engine {
         const upd = this.shadowDirty || now - (this.lastShadow || 0) >= this.shadowStep;
         this.renderer.shadowMap.autoUpdate = upd;
         if (upd) { this.lastShadow = now; this.shadowDirty = false; }
+      } else {
+        this.renderer.shadowMap.autoUpdate = this.shadowDirty !== false;
+        this.shadowDirty = false;
       }
       this.render();
     }
@@ -378,10 +402,11 @@ export class Engine {
   }
 
   cutout(w = 960, h = 720) {
-    const sky = this.sky.visible, canopy = this.canopy.visible, bg = this.scene.background;
+    const sky = this.sky.visible, canopy = this.canopy.visible, bg = this.scene.background, wv = this.weather.group.visible;
     this.grade.enabled = false;
     this.sky.visible = false;
     this.canopy.visible = false;
+    this.weather.group.visible = false;
     const src = this.renderer.domElement;
     const c = document.createElement('canvas');
     c.width = w; c.height = h;
@@ -400,6 +425,7 @@ export class Engine {
     const white = grab(1), black = grab(0);
     this.sky.visible = sky;
     this.canopy.visible = canopy;
+    this.weather.group.visible = wv;
     this.scene.background = bg;
     this.grade.enabled = true;
     const W = white.data, B = black.data;
@@ -415,6 +441,20 @@ export class Engine {
     ctx.putImageData(white, 0, 0);
     let out = c.toDataURL('image/webp', 0.9);
     if (!out.startsWith('data:image/webp')) out = c.toDataURL('image/png');
+    return out;
+  }
+
+  capture(scale, fn) {
+    const w = innerWidth, h = innerHeight, d = Math.min(3, this.dpr * Math.max(1, scale));
+    this.renderer.setPixelRatio(d);
+    this.renderer.setSize(w, h, false);
+    this.composer.setPixelRatio(d);
+    this.composer.setSize(w, h);
+    this.renderer.shadowMap.needsUpdate = true;
+    this.render();
+    const out = fn(this.renderer.domElement);
+    this.resize();
+    this.requestRender();
     return out;
   }
 
