@@ -1,0 +1,6 @@
+.DS_Store
+.env
+Niepotrzebne/raw/
+Niepotrzebne/shots/
+node_modules/
+Niepotrzebne/audio-work/
